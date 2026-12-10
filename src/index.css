@@ -31,7 +31,7 @@
   }
 }
 
-@layer utilities {
+@layer components {
   .glass-panel {
     @apply bg-white/90 backdrop-blur-xl border border-slate-200/80 shadow-glass;
   }

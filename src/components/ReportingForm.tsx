@@ -647,12 +647,12 @@ export const ReportingForm = () => {
                                 <div className="space-y-2">
                                     <label className="label-text">Nombre Completo <span className="text-red-500">*</span></label>
                                     <div className="relative group">
-                                        <User className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5 group-focus-within:text-sanatorio-primary transition-colors" />
+                                        <User className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5 group-focus-within:text-sanatorio-primary transition-colors pointer-events-none" />
                                         <input
                                             type="text"
                                             required
                                             placeholder="Ej: Juan Pérez"
-                                            className="input-field pl-12"
+                                            className="input-field pl-12!"
                                             value={formData.contactName}
                                             onChange={(e) => setFormData({ ...formData, contactName: e.target.value })}
                                         />
@@ -661,12 +661,12 @@ export const ReportingForm = () => {
                                 <div className="space-y-2">
                                     <label className="label-text">WhatsApp de Contacto <span className="text-red-500">*</span></label>
                                     <div className="relative group">
-                                        <Phone className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5 group-focus-within:text-sanatorio-primary transition-colors" />
+                                        <Phone className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5 group-focus-within:text-sanatorio-primary transition-colors pointer-events-none" />
                                         <input
                                             type="tel"
                                             required
                                             placeholder="Ej: 2645438114"
-                                            className="input-field pl-12"
+                                            className="input-field pl-12!"
                                             value={formData.contactNumber}
                                             onChange={(e) => setFormData({ ...formData, contactNumber: e.target.value })}
                                             maxLength={10}
@@ -692,11 +692,11 @@ export const ReportingForm = () => {
                                 <div className="space-y-2">
                                     <label className="label-text">Nombre (Opcional)</label>
                                     <div className="relative group">
-                                        <User className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5 group-focus-within:text-sanatorio-primary transition-colors" />
+                                        <User className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5 group-focus-within:text-sanatorio-primary transition-colors pointer-events-none" />
                                         <input
                                             type="text"
                                             placeholder="Si querés, dejanos tu nombre..."
-                                            className="input-field pl-12"
+                                            className="input-field pl-12!"
                                             value={formData.contactName}
                                             onChange={(e) => setFormData({ ...formData, contactName: e.target.value })}
                                         />
@@ -705,11 +705,11 @@ export const ReportingForm = () => {
                                 <div className="space-y-2">
                                     <label className="label-text">WhatsApp (Opcional)</label>
                                     <div className="relative group">
-                                        <Phone className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5 group-focus-within:text-sanatorio-primary transition-colors" />
+                                        <Phone className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5 group-focus-within:text-sanatorio-primary transition-colors pointer-events-none" />
                                         <input
                                             type="tel"
                                             placeholder="Ej: 2645438114"
-                                            className="input-field pl-12"
+                                            className="input-field pl-12!"
                                             value={formData.contactNumber}
                                             onChange={(e) => setFormData({ ...formData, contactNumber: e.target.value })}
                                             maxLength={10}
@@ -730,11 +730,11 @@ export const ReportingForm = () => {
                                 <div className="space-y-2">
                                     <label className="label-text">Tu Nombre</label>
                                     <div className="relative group">
-                                        <User className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5 group-focus-within:text-amber-500 transition-colors" />
+                                        <User className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5 group-focus-within:text-amber-500 transition-colors pointer-events-none" />
                                         <input
                                             type="text"
                                             placeholder="Tu nombre (opcional)"
-                                            className="input-field pl-12"
+                                            className="input-field pl-12!"
                                             value={formData.contactName}
                                             onChange={(e) => setFormData({ ...formData, contactName: e.target.value })}
                                         />
