@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react';
 import { supabase } from '../utils/supabase';
-import { Send, ShieldAlert, Loader2, User, Lock, Info, AlertTriangle, Lightbulb, Paperclip, X, Phone, Star, Trophy, Download } from 'lucide-react';
+import { Send, ShieldAlert, Loader2, User, Lock, Info, AlertTriangle, Lightbulb, Paperclip, X, Phone, Star, Trophy, Download, ZoomIn } from 'lucide-react';
+import { useImageViewer } from '../contexts/ImageViewerContext';
 import { DoraAssistant } from './DoraAssistant';
 import { SearchableSelect } from './SearchableSelect';
 import { SECTOR_OPTIONS } from '../constants/sectors';
@@ -13,6 +14,7 @@ type ReportMode = 'hallazgo' | 'felicitacion';
 
 
 export const ReportingForm = () => {
+    const { openViewer } = useImageViewer();
     const [loading, setLoading] = useState(false);
     const [successId, setSuccessId] = useState<string | null>(null);
     const [copied, setCopied] = useState(false);
@@ -584,12 +586,26 @@ export const ReportingForm = () => {
                                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-3">
                                     {previewUrls.map((url, idx) => (
                                         <div key={idx} className="relative aspect-square rounded-xl overflow-hidden shadow-sm border border-gray-100 group">
-                                            <img src={url} alt={`Preview ${idx}`} className="w-full h-full object-cover" />
-                                            <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                            <img
+                                                src={url}
+                                                alt={`Preview ${idx + 1}`}
+                                                onClick={() => openViewer(previewUrls, idx, 'Vista previa de evidencia')}
+                                                className="w-full h-full object-cover cursor-zoom-in"
+                                            />
+                                            <div className="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 pointer-events-none">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => openViewer(previewUrls, idx, 'Vista previa de evidencia')}
+                                                    title="Ampliar foto"
+                                                    className="pointer-events-auto bg-white p-2 rounded-full text-sanatorio-primary shadow-md hover:scale-110 active:scale-95 transition-all cursor-pointer"
+                                                >
+                                                    <ZoomIn className="w-4 h-4" />
+                                                </button>
                                                 <button
                                                     type="button"
                                                     onClick={() => removeFile(idx)}
-                                                    className="bg-white p-2 rounded-full text-red-600 shadow-md hover:scale-110 active:scale-95 transition-all"
+                                                    title="Quitar foto"
+                                                    className="pointer-events-auto bg-white p-2 rounded-full text-red-600 shadow-md hover:scale-110 active:scale-95 transition-all cursor-pointer"
                                                 >
                                                     <X className="w-4 h-4" />
                                                 </button>

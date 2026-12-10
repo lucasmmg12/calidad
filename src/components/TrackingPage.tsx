@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { supabase } from '../utils/supabase';
 import { Search, Clock, CheckCircle, AlertCircle, Activity, XCircle, AlertTriangle, ChevronDown, Send, Image } from 'lucide-react';
+import { useImageViewer } from '../contexts/ImageViewerContext';
 
 export const TrackingPage = () => {
+    const { openViewer } = useImageViewer();
     const PREFIX = 'SA-2026-';
     const [suffix, setSuffix] = useState('');
     const [useFullInput, setUseFullInput] = useState(false);
@@ -454,7 +456,7 @@ export const TrackingPage = () => {
                                                                                 <span className="font-bold text-gray-600 flex items-center gap-1"><Image className="w-3 h-3" /> Evidencia ({event.detail.evidence_urls.length}):</span>
                                                                                 <div className="flex gap-2 mt-1 overflow-x-auto pb-1">
                                                                                     {event.detail.evidence_urls.map((url: string, i: number) => (
-                                                                                        <a key={i} href={url} target="_blank" className="w-14 h-14 rounded-lg bg-gray-200 bg-cover bg-center border border-gray-300 flex-shrink-0 hover:ring-2 ring-blue-400 transition-all cursor-zoom-in" style={{ backgroundImage: `url(${url})` }} />
+                                                                                        <button key={i} type="button" onClick={() => openViewer(event.detail.evidence_urls, i, `Evidencia del Reporte ${report?.tracking_id || ''}`)} title="Ampliar y descargar foto" className="w-14 h-14 rounded-lg bg-gray-200 bg-cover bg-center border border-gray-300 flex-shrink-0 hover:ring-2 ring-blue-400 transition-all cursor-zoom-in" style={{ backgroundImage: `url(${url})` }} />
                                                                                     ))}
                                                                                 </div>
                                                                             </div>
@@ -482,7 +484,7 @@ export const TrackingPage = () => {
                                                                                     <span className="font-bold text-gray-600">Evidencia:</span>
                                                                                     <div className="flex gap-2 mt-1 overflow-x-auto pb-1">
                                                                                         {a.resolution_evidence_urls.map((url: string, i: number) => (
-                                                                                            <a key={i} href={url} target="_blank" className="w-14 h-14 rounded-lg bg-gray-200 bg-cover bg-center border border-gray-300 flex-shrink-0 hover:ring-2 ring-blue-400 transition-all cursor-zoom-in" style={{ backgroundImage: `url(${url})` }} />
+                                                                                            <button key={i} type="button" onClick={() => openViewer(a.resolution_evidence_urls, i, 'Evidencia de Resolución')} title="Ampliar y descargar foto" className="w-14 h-14 rounded-lg bg-gray-200 bg-cover bg-center border border-gray-300 flex-shrink-0 hover:ring-2 ring-blue-400 transition-all cursor-zoom-in" style={{ backgroundImage: `url(${url})` }} />
                                                                                         ))}
                                                                                     </div>
                                                                                 </div>
@@ -515,7 +517,7 @@ export const TrackingPage = () => {
                                                                                 {event.detail.historyEntry.previous_data?.resolution_evidence_urls?.length > 0 && (
                                                                                     <div className="flex gap-2 mt-1 overflow-x-auto pb-1">
                                                                                         {event.detail.historyEntry.previous_data.resolution_evidence_urls.map((url: string, i: number) => (
-                                                                                            <a key={i} href={url} target="_blank" className="w-12 h-12 rounded-lg bg-gray-200 bg-cover bg-center border border-gray-300 flex-shrink-0 opacity-60 hover:ring-2 ring-orange-400 transition-all cursor-zoom-in" style={{ backgroundImage: `url(${url})` }} />
+                                                                                            <button key={i} type="button" onClick={() => openViewer(event.detail.historyEntry.previous_data.resolution_evidence_urls, i, 'Evidencia de Solución Rechazada')} title="Ampliar y descargar foto" className="w-12 h-12 rounded-lg bg-gray-200 bg-cover bg-center border border-gray-300 flex-shrink-0 opacity-60 hover:opacity-100 hover:ring-2 ring-orange-400 transition-all cursor-zoom-in" style={{ backgroundImage: `url(${url})` }} />
                                                                                         ))}
                                                                                     </div>
                                                                                 )}
@@ -558,7 +560,7 @@ export const TrackingPage = () => {
                                                                                 <span className="font-bold text-gray-600">Evidencia:</span>
                                                                                 <div className="flex gap-2 mt-1 overflow-x-auto pb-1">
                                                                                     {event.detail.resolution_evidence_urls.map((url: string, i: number) => (
-                                                                                        <a key={i} href={url} target="_blank" className="w-14 h-14 rounded-lg bg-gray-200 bg-cover bg-center border border-gray-300 flex-shrink-0 hover:ring-2 ring-green-400 transition-all cursor-zoom-in" style={{ backgroundImage: `url(${url})` }} />
+                                                                                        <button key={i} type="button" onClick={() => openViewer(event.detail.resolution_evidence_urls, i, 'Evidencia de Resolución')} title="Ampliar y descargar foto" className="w-14 h-14 rounded-lg bg-gray-200 bg-cover bg-center border border-gray-300 flex-shrink-0 hover:ring-2 ring-green-400 transition-all cursor-zoom-in" style={{ backgroundImage: `url(${url})` }} />
                                                                                     ))}
                                                                                 </div>
                                                                             </div>

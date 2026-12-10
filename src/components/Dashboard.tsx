@@ -14,6 +14,7 @@ import {
     AlertTriangle,
     Send,
     Eye,
+    EyeOff,
     BrainCircuit,
     UserCog,
     Camera,
@@ -888,11 +889,13 @@ const QualityApproveModal = ({
 };
 
 import { useAuth } from '../contexts/AuthContext';
+import { useImageViewer } from '../contexts/ImageViewerContext';
 
 // ... (other imports remain, just ensuring useAuth is imported)
 
 export const Dashboard = () => {
     const { role, sectors, isAdmin } = useAuth();
+    const { openViewer } = useImageViewer();
     const [reports, setReports] = useState<any[]>([]);
     const [responsables, setResponsables] = useState<UserProfile[]>([]);
     const [loadingResponsables, setLoadingResponsables] = useState(false);
@@ -1191,10 +1194,11 @@ export const Dashboard = () => {
     const [isSavingObservation, setIsSavingObservation] = useState(false);
     const [observationSaved, setObservationSaved] = useState(false);
 
-    // AI Summary editing state
+    // AI Summary editing & PDF visibility state
     const [isEditingAiSummary, setIsEditingAiSummary] = useState(false);
     const [editedAiSummary, setEditedAiSummary] = useState('');
     const [isSavingAiSummary, setIsSavingAiSummary] = useState(false);
+    const [hideAiSummaryInPdf, setHideAiSummaryInPdf] = useState(false);
 
     // Inline Resolution State (so Sector Responsables / Admins can respond directly inside the Dashboard modal)
     const [showInlineResolution, setShowInlineResolution] = useState(false);
@@ -1210,6 +1214,7 @@ export const Dashboard = () => {
             setObservationSaved(false);
             setEditedAiSummary(selectedReport.ai_summary || '');
             setIsEditingAiSummary(false);
+            setHideAiSummaryInPdf(false);
             setShowInlineResolution(false);
             setInlineAssignmentTarget(null);
             setShowInlineRejectModal(false);
@@ -3094,24 +3099,85 @@ export const Dashboard = () => {
                             </div>
 
                             <div className="space-y-6">
-                                <div className="bg-blue-50 p-4 rounded-xl border border-blue-100">
-                                    <div className="flex items-center justify-between mb-1.5">
-                                        <h3 className="text-xs font-bold text-blue-800 uppercase tracking-widest flex items-center gap-1.5">
-                                            <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+                                <div className={`p-4 rounded-xl border transition-colors ${
+                                    selectedReport.ai_summary?.trim()
+                                        ? 'bg-blue-50 border-blue-100'
+                                        : 'bg-slate-50 border-slate-200'
+                                }`}>
+                                    <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                                        <h3 className={`text-xs font-bold uppercase tracking-widest flex items-center gap-1.5 ${
+                                            selectedReport.ai_summary?.trim() ? 'text-blue-800' : 'text-slate-500'
+                                        }`}>
+                                            <Sparkles className={`w-3.5 h-3.5 ${selectedReport.ai_summary?.trim() ? 'text-blue-600' : 'text-slate-400'}`} />
                                             Resumen IA
+                                            {hideAiSummaryInPdf && selectedReport.ai_summary?.trim() && (
+                                                <span className="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold normal-case tracking-normal">
+                                                    Oculto en PDF
+                                                </span>
+                                            )}
                                         </h3>
-                                        {isAdmin && !isEditingAiSummary && (
-                                            <button
-                                                onClick={() => {
-                                                    setEditedAiSummary(selectedReport.ai_summary || '');
-                                                    setIsEditingAiSummary(true);
-                                                }}
-                                                className="text-xs text-blue-600 hover:text-blue-800 font-bold flex items-center gap-1 opacity-90 hover:opacity-100 transition-all bg-white/80 hover:bg-white border border-blue-200 px-2 py-0.5 rounded-lg shadow-xs cursor-pointer"
-                                                title="Editar Resumen IA"
-                                            >
-                                                <Edit2 className="w-3 h-3" />
-                                                Editar
-                                            </button>
+                                        {!isEditingAiSummary && (
+                                            <div className="flex items-center gap-1.5 flex-wrap">
+                                                {selectedReport.ai_summary?.trim() && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setHideAiSummaryInPdf(prev => !prev)}
+                                                        className={`text-xs font-bold flex items-center gap-1 transition-all border px-2 py-0.5 rounded-lg shadow-xs cursor-pointer ${
+                                                            hideAiSummaryInPdf
+                                                                ? 'bg-amber-100 text-amber-800 border-amber-300 hover:bg-amber-200'
+                                                                : 'bg-white/80 hover:bg-white text-slate-600 hover:text-slate-800 border-blue-200'
+                                                        }`}
+                                                        title={hideAiSummaryInPdf ? 'Volver a mostrar el Resumen IA en el PDF' : 'Ocultar el Resumen IA al descargar el PDF'}
+                                                    >
+                                                        {hideAiSummaryInPdf ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
+                                                        {hideAiSummaryInPdf ? 'Mostrar en PDF' : 'Ocultar en PDF'}
+                                                    </button>
+                                                )}
+                                                {isAdmin && (
+                                                    <>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => {
+                                                                setEditedAiSummary(selectedReport.ai_summary || '');
+                                                                setIsEditingAiSummary(true);
+                                                            }}
+                                                            className="text-xs text-blue-600 hover:text-blue-800 font-bold flex items-center gap-1 opacity-90 hover:opacity-100 transition-all bg-white/80 hover:bg-white border border-blue-200 px-2 py-0.5 rounded-lg shadow-xs cursor-pointer"
+                                                            title="Editar Resumen IA"
+                                                        >
+                                                            <Edit2 className="w-3 h-3" />
+                                                            {selectedReport.ai_summary?.trim() ? 'Editar' : 'Agregar'}
+                                                        </button>
+                                                        {selectedReport.ai_summary?.trim() && (
+                                                            <button
+                                                                type="button"
+                                                                disabled={isSavingAiSummary}
+                                                                onClick={async () => {
+                                                                    if (!selectedReport) return;
+                                                                    setIsSavingAiSummary(true);
+                                                                    const { error } = await supabase
+                                                                        .from('reports')
+                                                                        .update({ ai_summary: null })
+                                                                        .eq('id', selectedReport.id);
+                                                                    if (!error) {
+                                                                        const updated = { ...selectedReport, ai_summary: null };
+                                                                        setReports(reports.map(r => r.id === selectedReport.id ? updated : r));
+                                                                        setSelectedReport(updated);
+                                                                        setEditedAiSummary('');
+                                                                    } else {
+                                                                        console.error('Error deleting AI summary:', error);
+                                                                    }
+                                                                    setIsSavingAiSummary(false);
+                                                                }}
+                                                                className="text-xs text-red-600 hover:text-red-800 font-bold flex items-center gap-1 transition-all bg-white/80 hover:bg-red-50 border border-red-200 px-2 py-0.5 rounded-lg shadow-xs cursor-pointer disabled:opacity-50"
+                                                                title="Eliminar Resumen IA del reporte y del PDF"
+                                                            >
+                                                                {isSavingAiSummary ? <Loader2 className="w-3 h-3 animate-spin" /> : <Trash2 className="w-3 h-3" />}
+                                                                Borrar
+                                                            </button>
+                                                        )}
+                                                    </>
+                                                )}
+                                            </div>
                                         )}
                                     </div>
                                     {isEditingAiSummary ? (
@@ -3121,10 +3187,11 @@ export const Dashboard = () => {
                                                 onChange={(e) => setEditedAiSummary(e.target.value)}
                                                 className="w-full p-3 bg-white border border-blue-200 rounded-xl text-sm text-blue-900 leading-relaxed outline-none focus:ring-2 focus:ring-blue-400 font-medium"
                                                 rows={3}
-                                                placeholder="Escribí o modificá el resumen del caso..."
+                                                placeholder="Escribí o modificá el resumen del caso (dejalo vacío para borrarlo)..."
                                             />
                                             <div className="flex justify-end gap-2">
                                                 <button
+                                                    type="button"
                                                     onClick={() => {
                                                         setIsEditingAiSummary(false);
                                                         setEditedAiSummary(selectedReport.ai_summary || '');
@@ -3134,15 +3201,17 @@ export const Dashboard = () => {
                                                     Cancelar
                                                 </button>
                                                 <button
+                                                    type="button"
                                                     onClick={async () => {
                                                         if (!selectedReport) return;
                                                         setIsSavingAiSummary(true);
+                                                        const cleanValue = editedAiSummary.trim() || null;
                                                         const { error } = await supabase
                                                             .from('reports')
-                                                            .update({ ai_summary: editedAiSummary })
+                                                            .update({ ai_summary: cleanValue })
                                                             .eq('id', selectedReport.id);
                                                         if (!error) {
-                                                            const updated = { ...selectedReport, ai_summary: editedAiSummary };
+                                                            const updated = { ...selectedReport, ai_summary: cleanValue };
                                                             setReports(reports.map(r => r.id === selectedReport.id ? updated : r));
                                                             setSelectedReport(updated);
                                                             setIsEditingAiSummary(false);
@@ -3159,13 +3228,17 @@ export const Dashboard = () => {
                                                     ) : (
                                                         <CheckCircle className="w-3.5 h-3.5" />
                                                     )}
-                                                    Guardar Resumen
+                                                    {editedAiSummary.trim() ? 'Guardar Resumen' : 'Eliminar Resumen'}
                                                 </button>
                                             </div>
                                         </div>
+                                    ) : selectedReport.ai_summary?.trim() ? (
+                                        <p className={`leading-relaxed font-medium ${hideAiSummaryInPdf ? 'text-blue-900/60 line-through decoration-amber-400' : 'text-blue-900'}`}>
+                                            {selectedReport.ai_summary}
+                                        </p>
                                     ) : (
-                                        <p className="text-blue-900 leading-relaxed font-medium">
-                                            {selectedReport.ai_summary || 'Sin resumen registrado'}
+                                        <p className="text-xs text-slate-500 italic">
+                                            Resumen IA eliminado — no se mostrará en el reporte ni en el PDF.
                                         </p>
                                     )}
                                 </div>
@@ -3414,12 +3487,19 @@ export const Dashboard = () => {
                                     </div>
                                 </div>
 
-                                {selectedReport.evidence_urls && (
+                                {selectedReport.evidence_urls && selectedReport.evidence_urls.length > 0 && (
                                     <div>
-                                        <h3 className="text-sm font-bold text-gray-900 mb-2">Evidencia</h3>
-                                        <div className="flex gap-2">
+                                        <h3 className="text-sm font-bold text-gray-900 mb-2">Evidencia ({selectedReport.evidence_urls.length})</h3>
+                                        <div className="flex flex-wrap gap-2">
                                             {selectedReport.evidence_urls.map((url: string, i: number) => (
-                                                <a key={i} href={url} target="_blank" className="w-20 h-20 rounded-lg bg-gray-100 bg-cover border border-gray-200" style={{ backgroundImage: `url(${url})` }} />
+                                                <button
+                                                    key={i}
+                                                    type="button"
+                                                    onClick={() => openViewer(selectedReport.evidence_urls, i, `Evidencia del Reporte ${selectedReport.tracking_id || ''}`)}
+                                                    title="Ampliar y descargar foto"
+                                                    className="w-20 h-20 rounded-lg bg-gray-100 bg-cover bg-center border border-gray-200 hover:ring-2 ring-sanatorio-primary transition-all cursor-zoom-in"
+                                                    style={{ backgroundImage: `url(${url})` }}
+                                                />
                                             ))}
                                         </div>
                                     </div>
@@ -3745,7 +3825,7 @@ export const Dashboard = () => {
                                                                                     <span className="font-bold text-gray-600">Evidencia ({event.detail.evidence_urls.length}):</span>
                                                                                     <div className="flex gap-1.5 mt-1 overflow-x-auto pb-1">
                                                                                         {event.detail.evidence_urls.map((url: string, i: number) => (
-                                                                                            <a key={i} href={url} target="_blank" className="w-12 h-12 rounded-lg bg-gray-200 bg-cover bg-center border border-gray-300 flex-shrink-0 hover:ring-2 ring-blue-400 transition-all cursor-zoom-in" style={{ backgroundImage: `url(${url})` }} />
+                                                                                            <button key={i} type="button" onClick={() => openViewer(event.detail.evidence_urls, i, `Evidencia del Reporte ${selectedReport.tracking_id || ''}`)} title="Ampliar y descargar foto" className="w-12 h-12 rounded-lg bg-gray-200 bg-cover bg-center border border-gray-300 flex-shrink-0 hover:ring-2 ring-blue-400 transition-all cursor-zoom-in" style={{ backgroundImage: `url(${url})` }} />
                                                                                         ))}
                                                                                     </div>
                                                                                 </div>
@@ -3786,7 +3866,7 @@ export const Dashboard = () => {
                                                                                         <span className="font-bold text-gray-600">Evidencia de Resolución:</span>
                                                                                         <div className="flex gap-1.5 mt-1 overflow-x-auto pb-1">
                                                                                             {a.resolution_evidence_urls.map((url: string, i: number) => (
-                                                                                                <a key={i} href={url} target="_blank" className="w-12 h-12 rounded-lg bg-gray-200 bg-cover bg-center border border-gray-300 flex-shrink-0 hover:ring-2 ring-blue-400 transition-all cursor-zoom-in" style={{ backgroundImage: `url(${url})` }} />
+                                                                                                <button key={i} type="button" onClick={() => openViewer(a.resolution_evidence_urls, i, `Evidencia de Resolución — ${sLabel}`)} title="Ampliar y descargar foto" className="w-12 h-12 rounded-lg bg-gray-200 bg-cover bg-center border border-gray-300 flex-shrink-0 hover:ring-2 ring-blue-400 transition-all cursor-zoom-in" style={{ backgroundImage: `url(${url})` }} />
                                                                                             ))}
                                                                                         </div>
                                                                                     </div>
@@ -3827,7 +3907,7 @@ export const Dashboard = () => {
                                                                                             <span className="font-bold text-gray-500">Evidencia:</span>
                                                                                             <div className="flex gap-1.5 mt-1 overflow-x-auto pb-1">
                                                                                                 {event.detail.historyEntry.previous_data.resolution_evidence_urls.map((url: string, i: number) => (
-                                                                                                    <a key={i} href={url} target="_blank" className="w-12 h-12 rounded-lg bg-gray-200 bg-cover bg-center border border-gray-300 flex-shrink-0 hover:ring-2 ring-orange-400 transition-all cursor-zoom-in opacity-60" style={{ backgroundImage: `url(${url})` }} />
+                                                                                                    <button key={i} type="button" onClick={() => openViewer(event.detail.historyEntry.previous_data.resolution_evidence_urls, i, 'Evidencia de Solución Rechazada')} title="Ampliar y descargar foto" className="w-12 h-12 rounded-lg bg-gray-200 bg-cover bg-center border border-gray-300 flex-shrink-0 hover:ring-2 ring-orange-400 transition-all cursor-zoom-in opacity-60 hover:opacity-100" style={{ backgroundImage: `url(${url})` }} />
                                                                                                 ))}
                                                                                             </div>
                                                                                         </div>
@@ -3885,7 +3965,7 @@ export const Dashboard = () => {
                                                                                     <span className="font-bold text-gray-600">Evidencia:</span>
                                                                                     <div className="flex gap-1.5 mt-1 overflow-x-auto pb-1">
                                                                                         {event.detail.resolution_evidence_urls.map((url: string, i: number) => (
-                                                                                            <a key={i} href={url} target="_blank" className="w-12 h-12 rounded-lg bg-gray-200 bg-cover bg-center border border-gray-300 flex-shrink-0 hover:ring-2 ring-green-400 transition-all cursor-zoom-in" style={{ backgroundImage: `url(${url})` }} />
+                                                                                            <button key={i} type="button" onClick={() => openViewer(event.detail.resolution_evidence_urls, i, `Evidencia de Resolución ${selectedReport.tracking_id || ''}`)} title="Ampliar y descargar foto" className="w-12 h-12 rounded-lg bg-gray-200 bg-cover bg-center border border-gray-300 flex-shrink-0 hover:ring-2 ring-green-400 transition-all cursor-zoom-in" style={{ backgroundImage: `url(${url})` }} />
                                                                                         ))}
                                                                                     </div>
                                                                                 </div>
@@ -3911,7 +3991,7 @@ export const Dashboard = () => {
                                 <div className="flex items-center gap-1.5">
                                     <button
                                         type="button"
-                                        onClick={() => generateValidationPDF(selectedReport, sectorAssignmentsData, SECTOR_OPTIONS, responsables)}
+                                        onClick={() => generateValidationPDF(selectedReport, sectorAssignmentsData, SECTOR_OPTIONS, responsables, { includeAiSummary: !hideAiSummaryInPdf })}
                                         className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold text-xs transition-all cursor-pointer shadow-sm border ${
                                             isFelicitacionReport(selectedReport)
                                                 ? 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200'
@@ -3952,7 +4032,7 @@ export const Dashboard = () => {
                                                 </p>
                                             </div>
                                             <button
-                                                onClick={() => generateValidationPDF(selectedReport, sectorAssignmentsData, SECTOR_OPTIONS, responsables)}
+                                                onClick={() => generateValidationPDF(selectedReport, sectorAssignmentsData, SECTOR_OPTIONS, responsables, { includeAiSummary: !hideAiSummaryInPdf })}
                                                 className={`px-3 py-2 rounded-lg bg-white border flex items-center gap-1.5 font-bold text-xs transition-all active:scale-95 shadow-sm cursor-pointer ${
                                                     isFelicitacionReport(selectedReport)
                                                         ? 'border-amber-300 text-amber-700 hover:bg-amber-100'
@@ -4033,7 +4113,7 @@ export const Dashboard = () => {
                                                         </h5>
                                                         <div className="flex gap-2 overflow-x-auto pb-2">
                                                             {selectedReport.resolution_evidence_urls.map((url: string, i: number) => (
-                                                                <a key={i} href={url} target="_blank" className="w-16 h-16 rounded-lg bg-gray-100 bg-cover bg-center border border-gray-200 flex-shrink-0 hover:ring-2 ring-blue-400 transition-all" style={{ backgroundImage: `url(${url})` }} />
+                                                                <button key={i} type="button" onClick={() => openViewer(selectedReport.resolution_evidence_urls, i, `Evidencia de Resolución ${selectedReport.tracking_id || ''}`)} title="Ampliar y descargar foto" className="w-16 h-16 rounded-lg bg-gray-100 bg-cover bg-center border border-gray-200 flex-shrink-0 hover:ring-2 ring-blue-400 transition-all cursor-zoom-in" style={{ backgroundImage: `url(${url})` }} />
                                                             ))}
                                                         </div>
                                                     </div>
@@ -4652,11 +4732,12 @@ export const Dashboard = () => {
                                                                                 <span className="font-bold text-gray-600 block mb-1">Evidencia Adjunta:</span>
                                                                                 <div className="flex gap-2 overflow-x-auto pb-1">
                                                                                     {entry.previous_data.resolution_evidence_urls.map((url: string, i: number) => (
-                                                                                        <a
+                                                                                        <button
                                                                                             key={i}
-                                                                                            href={url}
-                                                                                            target="_blank"
-                                                                                            className="w-12 h-12 rounded-lg bg-gray-100 bg-cover bg-center border border-gray-200 flex-shrink-0 hover:ring-2 ring-red-400 transition-all cursor-zoom-in opacity-60"
+                                                                                            type="button"
+                                                                                            onClick={() => openViewer(entry.previous_data.resolution_evidence_urls, i, 'Evidencia Adjunta (Histórico)')}
+                                                                                            title="Ampliar y descargar foto"
+                                                                                            className="w-12 h-12 rounded-lg bg-gray-100 bg-cover bg-center border border-gray-200 flex-shrink-0 hover:ring-2 ring-red-400 transition-all cursor-zoom-in opacity-60 hover:opacity-100"
                                                                                             style={{ backgroundImage: `url(${url})` }}
                                                                                         />
                                                                                     ))}
@@ -4753,7 +4834,7 @@ export const Dashboard = () => {
                                                             </p>
                                                         </div>
                                                         <button
-                                                            onClick={() => generateValidationPDF(selectedReport, sectorAssignmentsData, SECTOR_OPTIONS, responsables)}
+                                                            onClick={() => generateValidationPDF(selectedReport, sectorAssignmentsData, SECTOR_OPTIONS, responsables, { includeAiSummary: !hideAiSummaryInPdf })}
                                                             className="w-9 h-9 rounded-lg bg-white border border-purple-200 text-purple-600 flex items-center justify-center hover:bg-purple-100 hover:border-purple-300 transition-all active:scale-95 shadow-sm"
                                                             title="Descargar PDF"
                                                         >
@@ -4934,10 +5015,11 @@ export const Dashboard = () => {
                                                                                                     </h6>
                                                                                                     <div className="flex gap-2 overflow-x-auto pb-1">
                                                                                                         {effectiveEvidence.map((url: string, i: number) => (
-                                                                                                            <a
+                                                                                                            <button
                                                                                                                 key={i}
-                                                                                                                href={url}
-                                                                                                                target="_blank"
+                                                                                                                type="button"
+                                                                                                                onClick={() => openViewer(effectiveEvidence, i, `Evidencia del Sector ${selectedReport.tracking_id || ''}`)}
+                                                                                                                title="Ampliar y descargar foto"
                                                                                                                 className="w-14 h-14 rounded-lg bg-gray-100 bg-cover bg-center border border-gray-200 flex-shrink-0 hover:ring-2 ring-purple-500 transition-all cursor-zoom-in"
                                                                                                                 style={{ backgroundImage: `url(${url})` }}
                                                                                                             />
@@ -5034,10 +5116,11 @@ export const Dashboard = () => {
                                                                                                         </h6>
                                                                                                         <div className="flex gap-2 overflow-x-auto pb-1">
                                                                                                             {selectedReport.resolution_evidence_urls.map((url: string, i: number) => (
-                                                                                                                <a
+                                                                                                                <button
                                                                                                                     key={i}
-                                                                                                                    href={url}
-                                                                                                                    target="_blank"
+                                                                                                                    type="button"
+                                                                                                                    onClick={() => openViewer(selectedReport.resolution_evidence_urls, i, `Evidencia de Resolución ${selectedReport.tracking_id || ''}`)}
+                                                                                                                    title="Ampliar y descargar foto"
                                                                                                                     className="w-14 h-14 rounded-lg bg-gray-100 bg-cover bg-center border border-gray-200 flex-shrink-0 hover:ring-2 ring-purple-500 transition-all cursor-zoom-in"
                                                                                                                     style={{ backgroundImage: `url(${url})` }}
                                                                                                                 />
@@ -5132,10 +5215,11 @@ export const Dashboard = () => {
                                                                         </h5>
                                                                         <div className="grid grid-cols-3 gap-2">
                                                                             {selectedReport.resolution_evidence_urls.map((url: string, i: number) => (
-                                                                                <a
+                                                                                <button
                                                                                     key={i}
-                                                                                    href={url}
-                                                                                    target="_blank"
+                                                                                    type="button"
+                                                                                    onClick={() => openViewer(selectedReport.resolution_evidence_urls, i, `Evidencia Adjunta ${selectedReport.tracking_id || ''}`)}
+                                                                                    title="Ampliar y descargar foto"
                                                                                     className="aspect-square rounded-lg bg-gray-100 bg-cover bg-center border border-gray-200 hover:ring-2 ring-purple-500 transition-all cursor-zoom-in"
                                                                                     style={{ backgroundImage: `url(${url})` }}
                                                                                 />
@@ -5207,7 +5291,7 @@ export const Dashboard = () => {
                                                     {isAdmin && (
                                                         <div className="space-y-2 flex-shrink-0 pt-2 border-t border-purple-100">
                                                             <button
-                                                                onClick={() => generateValidationPDF(selectedReport, sectorAssignmentsData, SECTOR_OPTIONS, responsables)}
+                                                                onClick={() => generateValidationPDF(selectedReport, sectorAssignmentsData, SECTOR_OPTIONS, responsables, { includeAiSummary: !hideAiSummaryInPdf })}
                                                                 className="w-full py-2.5 bg-white border border-gray-200 text-gray-700 rounded-xl font-bold text-xs hover:bg-gray-50 transition-colors flex items-center justify-center gap-2"
                                                             >
                                                                 <Download className="w-3.5 h-3.5" />

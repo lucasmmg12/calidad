@@ -534,11 +534,16 @@ export const generateFelicitacionPDF = async (
 //  2. INFORME DE VALIDACIÓN Y RESOLUCIÓN DE CASO (HALLAZGOS / DESVÍOS / EA)
 // ═══════════════════════════════════════════════════════════════════════════
 
+export interface ValidationPdfOptions {
+    includeAiSummary?: boolean;
+}
+
 export const generateValidationPDF = async (
     report: ReportData,
     sectorAssignments: SectorAssignment[] = [],
     sectorOptions: { value: string; label: string }[] = [],
-    responsables: ResponsableInfo[] = []
+    responsables: ResponsableInfo[] = [],
+    options?: ValidationPdfOptions
 ) => {
     // Automatically route Felicitaciones to the dedicated prestigious template!
     if (isFelicitacionReport(report)) {
@@ -817,10 +822,11 @@ export const generateValidationPDF = async (
     };
 
     // ─── 2. AI Summary & Original Report ───
-    if (report.ai_summary) {
+    const includeAiSummary = options?.includeAiSummary !== false;
+    if (includeAiSummary && report.ai_summary && report.ai_summary.trim().length > 0) {
         drawSectionBox(
             'Resumen Ejecutivo (Síntesis IA)',
-            report.ai_summary,
+            report.ai_summary.trim(),
             PDF_COLORS.primaryLight,
             [191, 219, 254],
             PDF_COLORS.primary,

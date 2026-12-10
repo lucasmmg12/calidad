@@ -25,6 +25,7 @@ import type { ResolutionFormData, ResolutionStatus } from '../types/resolution';
 import { SECTOR_OPTIONS } from '../constants/sectors';
 import { ORIGIN_OPTIONS } from '../constants/origin_options';
 import { VoiceRecorder } from './VoiceRecorder';
+import { useImageViewer } from '../contexts/ImageViewerContext';
 
 interface SupplementaryRequest {
     id: string;
@@ -64,6 +65,7 @@ interface Props {
 }
 
 export const ResolutionForm = ({ reportData, onSubmit, onReject }: Props) => {
+    const { openViewer } = useImageViewer();
     // Determine initial step from DB
     const getInitialStep = (): 'step1' | 'step2' | 'completed' => {
         const dbStep = reportData.resolutionStep;
@@ -522,7 +524,12 @@ export const ResolutionForm = ({ reportData, onSubmit, onReject }: Props) => {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
                 {/* Existing uploaded images */}
                 {existingUrls.map((url, idx) => (
-                    <div key={`existing-${idx}`} className="relative aspect-square rounded-xl overflow-hidden border border-gray-200">
+                    <div
+                        key={`existing-${idx}`}
+                        onClick={() => openViewer(existingUrls, idx, label || 'Evidencia Fotográfica')}
+                        title="Ampliar y descargar foto"
+                        className="relative aspect-square rounded-xl overflow-hidden border border-gray-200 cursor-zoom-in hover:ring-2 ring-blue-400 transition-all"
+                    >
                         <img src={url} alt={`Evidencia ${idx + 1}`} className="w-full h-full object-cover" />
                         <div className="absolute bottom-1 left-1 bg-green-500 text-white text-[8px] font-bold px-1.5 py-0.5 rounded-full">
                             ✓ Subida
@@ -682,8 +689,12 @@ export const ResolutionForm = ({ reportData, onSubmit, onReject }: Props) => {
                             <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2">📷 Fotos Adjuntas por el Reportante</p>
                             <div className="flex gap-2 overflow-x-auto pb-2">
                                 {reportData.evidenceUrls.map((url, i) => (
-                                    <a key={i} href={url} target="_blank" rel="noopener noreferrer"
-                                        className="w-20 h-20 rounded-xl bg-gray-100 bg-cover bg-center border border-gray-200 flex-shrink-0 hover:ring-2 ring-blue-400 transition-all"
+                                    <button
+                                        key={i}
+                                        type="button"
+                                        onClick={() => openViewer(reportData.evidenceUrls || [], i, `Fotos del Reportante — ${reportData.trackingId}`)}
+                                        title="Ampliar y descargar foto"
+                                        className="w-20 h-20 rounded-xl bg-gray-100 bg-cover bg-center border border-gray-200 flex-shrink-0 hover:ring-2 ring-blue-400 transition-all cursor-zoom-in"
                                         style={{ backgroundImage: `url(${url})` }}
                                     />
                                 ))}
@@ -785,8 +796,12 @@ export const ResolutionForm = ({ reportData, onSubmit, onReject }: Props) => {
                                                 <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2">📷 Evidencia Adicional</p>
                                                 <div className="flex gap-2 overflow-x-auto pb-2">
                                                     {req.response_evidence_urls.map((url, i) => (
-                                                        <a key={i} href={url} target="_blank" rel="noopener noreferrer"
-                                                            className="w-20 h-20 rounded-xl bg-gray-100 bg-cover bg-center border border-gray-200 flex-shrink-0 hover:ring-2 ring-blue-400 transition-all"
+                                                        <button
+                                                            key={i}
+                                                            type="button"
+                                                            onClick={() => openViewer(req.response_evidence_urls || [], i, 'Evidencia Adicional del Reportante')}
+                                                            title="Ampliar y descargar foto"
+                                                            className="w-20 h-20 rounded-xl bg-gray-100 bg-cover bg-center border border-gray-200 flex-shrink-0 hover:ring-2 ring-blue-400 transition-all cursor-zoom-in"
                                                             style={{ backgroundImage: `url(${url})` }}
                                                         />
                                                     ))}

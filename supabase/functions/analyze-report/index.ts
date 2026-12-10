@@ -35,25 +35,32 @@ Deno.serve(async (req) => {
             throw new Error('Server Config Error: Missing OpenAI Key');
         }
 
-        const prompt = `
-      Eres un experto en Gestión de Calidad Clínica y Seguridad del Paciente (Normas Joint Commission / OMS).
-      Analiza el siguiente reporte incidente en una clínica:
-      "${reportText}"
-      
-      Tareas:
-      1. Resume el problema (Máx 15 palabras). IMPORTANTE: Si la descripción es muy breve, vaga o dice simplemente "Adjunto", "Ver adjunto" o similar sin detallar los hechos, NO inventes o supongas errores ni situaciones no descritas. Resume como: "Reporte con archivo adjunto sin descripción textual".
-      2. Clasifícalo en UNA de estas categorías operativas (elegir la más adecuada):
-         "Calidez en la atención", "Capacitación", "Cirugía segura", "Comunicación con el paciente", "Comunicación efectiva interservicios", "Demora en la atención", "Gestión de turnos", "Identificación del paciente", "Mantenimiento e infraestructura", "Prácticas administrativas", "Prácticas asistenciales", "Recursos e insumos", "Riesgo de caídas", "Seguridad de los medicamentos", "Sistema informático".
-         Si no encaja claramente en ninguna, usa "Sin clasificar".
-      3. Determina el Triage de Urgencia (Color) BASADO ESTRICTAMENTE en:
-         - 🔴 ROJO (Inmediato): FALTA DE LUZ/AGUA/OXÍGENO, Riesgo de vida, daño permanente, cirugía en sitio incorrecto, caída con daño, violencia física/sexual, neonatología, falta de insumos críticos.
-         - 🟡 AMARILLO (Urgente): Riesgo de daño temporal, error de medicación, retraso en atención, fallas de equipos menores.
-         - 🟢 VERDE (Rutina): Sugerencias, reclamos de hotelería/confort, felicitaciones.
-      4. Consecuencias Potenciales: Describe en 1 frase qué pasaría si esto no se soluciona hoy.
-      5. Soluciones Recomendadas: Enumera 3 acciones concretas.
+        const systemPrompt = `Eres un auditor senior de Gestión de Calidad Clínica y Seguridad del Paciente (Normas ITAES / Joint Commission / OMS) en Sanatorio Argentino.
+Tu máxima prioridad es la PRECISIÓN FACTUAL ESTRICTA.
 
-      Responde SOLO en formato JSON puro: { "summary": "...", "category": "...", "color": "...", "consequences": "...", "solutions": "..." }
-    `
+REGLAS OBLIGATORIAS:
+- Basate EXCLUSIVAMENTE en los hechos literales del texto proporcionado.
+- PROHIBIDO inventar, suponer causas raíz, asumir diagnósticos, exagerar la gravedad o mencionar sectores/personas que no estén en el texto.
+- Si el texto es muy breve, ambiguo o solo remite a una foto/adjunto ("Adjunto", "Ver foto", etc.), NO inventes hechos; resumilo literalmente como "Reporte con evidencia adjunta sin descripción detallada".
+- Conservá el sentido exacto del reclamo: diferenciá claramente entre evento asistencial/clínico, demora/trámite administrativo, infraestructura/mantenimiento, trato/comunicación o felicitación.
+- Respondé ÚNICAMENTE con un objeto JSON válido con las claves exactas: summary, category, color, consequences, solutions.`;
+
+        const userPrompt = `Analiza el siguiente reporte institucional:
+"""
+${reportText}
+"""
+
+Devuelve un JSON con estos 5 campos:
+1. "summary": Resumen objetivo y fiel al texto original (máx. 25 palabras). Debe reflejar exactamente qué ocurrió sin agregar suposiciones ni distorsionar los hechos.
+2. "category": Elegí EXACTAMENTE UNA de estas categorías operativas:
+   "Calidez en la atención", "Capacitación", "Cirugía segura", "Comunicación con el paciente", "Comunicación efectiva interservicios", "Demora en la atención", "Gestión de turnos", "Identificación del paciente", "Mantenimiento e infraestructura", "Prácticas administrativas", "Prácticas asistenciales", "Recursos e insumos", "Riesgo de caídas", "Seguridad de los medicamentos", "Sistema informático".
+   Si es un reconocimiento positivo, usa "Felicitación". Si no encaja claramente en ninguna, usa "Sin clasificar".
+3. "color": Triage de Urgencia ESTRICTO ("Rojo", "Amarillo" o "Verde"):
+   - "Rojo" (SOLO casos críticos comprobables en el texto): corte de luz/agua/oxígeno, riesgo inminente de vida, daño permanente o grave al paciente, cirugía en sitio/paciente incorrecto, caída con lesión, violencia física/sexual, evento crítico en neonatología/UCI, falta de insumo vital en curso.
+   - "Amarillo" (Urgente operativo/asistencial): riesgo de daño temporal, error de medicación sin daño grave, retraso clínico relevante, falla de equipamiento médico o informático que traba la atención, error administrativo con impacto directo al paciente.
+   - "Verde" (Rutina): sugerencias, demoras administrativas menores, confort/hotelería, mantenimiento menor sin riesgo clínico, felicitaciones.
+4. "consequences": 1 frase realista y proporcionada sobre el impacto operativo o asistencial si no se atiende (sin alarmismo innecesario).
+5. "solutions": Array de 3 acciones concretas y proporcionadas al problema descrito.`;
 
         const aiResponse = await fetch('https://api.openai.com/v1/chat/completions', {
             method: 'POST',
@@ -63,8 +70,12 @@ Deno.serve(async (req) => {
             },
             body: JSON.stringify({
                 model: 'gpt-4o-mini',
-                messages: [{ role: 'user', content: prompt }],
-                temperature: 0.3
+                messages: [
+                    { role: 'system', content: systemPrompt },
+                    { role: 'user', content: userPrompt }
+                ],
+                temperature: 0.1,
+                response_format: { type: 'json_object' }
             })
         })
 

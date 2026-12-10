@@ -22,6 +22,7 @@ import {
     type ChatMessage,
     type ChatShortcut,
 } from '../services/chatService';
+import { useImageViewer } from '../contexts/ImageViewerContext';
 
 // ─── Emoji Picker ───
 const EMOJIS = [
@@ -40,6 +41,7 @@ interface ChatWindowProps {
 }
 
 export const ChatWindow = ({ phoneNumber, contactName, onClose, reportTrackingId: _reportTrackingId }: ChatWindowProps) => {
+    const { openViewer } = useImageViewer();
     const [messages, setMessages] = useState<ChatMessage[]>([]);
     const [inputText, setInputText] = useState('');
     const [loading, setLoading] = useState(true);
@@ -274,9 +276,20 @@ export const ChatWindow = ({ phoneNumber, contactName, onClose, reportTrackingId
                 >
                     {/* Media content */}
                     {msg.media_url && msg.message_type === 'image' && (
-                        <a href={msg.media_url} target="_blank" rel="noopener noreferrer">
-                            <img src={msg.media_url} alt="img" className="rounded-lg max-w-full max-h-48 object-cover mb-1" />
-                        </a>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                const chatImages = messages
+                                    .filter(m => m.media_url && m.message_type === 'image')
+                                    .map(m => m.media_url as string);
+                                const idx = chatImages.indexOf(msg.media_url as string);
+                                openViewer(chatImages.length > 0 ? chatImages : [msg.media_url as string], Math.max(0, idx), `Imagen de chat — ${contactName}`);
+                            }}
+                            title="Ampliar y descargar foto"
+                            className="block text-left cursor-zoom-in focus:outline-none"
+                        >
+                            <img src={msg.media_url} alt="Imagen adjunta" className="rounded-lg max-w-full max-h-48 object-cover mb-1 hover:opacity-95 transition-opacity" />
+                        </button>
                     )}
                     {msg.media_url && msg.message_type === 'video' && (
                         <video src={msg.media_url} controls className="rounded-lg max-w-full max-h-48 mb-1" />

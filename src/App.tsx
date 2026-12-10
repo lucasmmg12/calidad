@@ -4,6 +4,7 @@ import { ReportingForm } from './components/ReportingForm';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { LogoutModal } from './components/LogoutModal';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { ImageViewerProvider } from './contexts/ImageViewerContext';
 
 // Code-split routes loaded on demand to reduce initial bundle size
 const Dashboard = lazy(() => import('./components/Dashboard').then(m => ({ default: m.Dashboard })));
@@ -313,6 +314,7 @@ function App() {
   return (
     <Router>
       <AuthProvider>
+      <ImageViewerProvider>
         <div className="min-h-screen flex flex-col font-sans text-slate-900 selection:bg-sanatorio-primary/10 selection:text-sanatorio-primary">
           <Navbar />
 
@@ -405,6 +407,7 @@ function App() {
             </div>
           </footer>
         </div>
+      </ImageViewerProvider>
       </AuthProvider>
     </Router>
   );
